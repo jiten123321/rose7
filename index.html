@@ -108,9 +108,13 @@ function cutRose(m,n,dark){
   return k;
 }
 var photos=Promise.all([load(ROSES),load(LEAVES)]).then(function(m){
+  tucked.sort(function(a,b){return b.at-a.at}).forEach(function(o,j){
+    var k=document.createElement('canvas');k.width=k.height=300;var x=k.getContext('2d');
+    x.shadowColor='rgba(15,0,4,.7)';x.shadowBlur=10;x.drawImage(m[1],0,j%4*100,200,100,75,90,215,120);o.k=k});
   var made={}; /* nine blooms in five shades, shared to save memory */
   roses.forEach(function(o,j){var d=Math.round(Math.pow(o.th/1.5,2)*4),id=j%9+'-'+d;
     o.k=made[id]=made[id]||cutRose(m[0],j%9,d*.08)});
+  tucked.forEach(function(o){roses.splice(Math.min(roses.length,o.at+6),0,o)});
   for(var j=0;j<4;j++){var k=document.createElement('canvas');k.width=200;k.height=100;
     k.getContext('2d').drawImage(m[1],0,j*100,200,100,0,0,200,100);leafPics.push(k)}
 }).catch(function(){});
@@ -123,7 +127,14 @@ for(i=0;i<N;i++){
     th:th,ph:ph,rot:rnd(0,TAU),k:sprites[i%9],sz:rnd(.41,.45)+.09*(1-m),delay:(1-m)*900+rnd(0,350)});
 }
 roses.reverse();
-var leaves=[];for(i=0;i<22;i++)leaves.push({a:i/22*TAU+rnd(-.12,.12),l:rnd(50,72)});
+var leaves=[];for(i=0;i<48;i++)leaves.push({a:i/48*TAU+rnd(-.05,.05),l:i%2?rnd(74,84):rnd(56,68)});
+/* leaves tucked between the roses, each just above the rose it follows */
+var tucked=[];
+for(i=0;i<26;i++){
+  m=(i+.8)/26*.86+.1;th=Math.acos(1-m*.93);ph=i*2.39996+1.1;s=Math.sin(th);
+  tucked.push({x:CX+Math.cos(ph)*s*410,y:CY+Math.sin(ph)*s*300,th:th,ph:ph,rot:rnd(-.7,.7),k:null,
+    sz:rnd(.5,.58),delay:(1-m)*900+350,at:Math.round((1-m)*N)});
+}
 
 function gold(y){var q=g.createLinearGradient(300,y-40,600,y+40);
   q.addColorStop(0,'#b98a3e');q.addColorStop(.45,'#f6dfa6');q.addColorStop(1,'#bd8f45');return q}
